@@ -38,14 +38,17 @@
 
 ### 获取模型权重
 
-1. 请先下载权重，这里以 Qwen2-7B 为例，下载链接：[https://huggingface.co/Qwen/Qwen2-7B/tree/main](https://huggingface.co/Qwen/Qwen2-7B/tree/main)，将权重文件上传至服务器任意目录（如 `/home/weight`）。
+1. 请先下载权重，这里以 Qwen2-7B 为例，下载链接：[https://huggingface.co/Qwen/Qwen2-7B/tree/main](https://huggingface.co/Qwen/Qwen2-7B/tree/main)，将权重文件上传至服务器任意目录（如 `/home/weight`）。(跳过此步骤)
+
+**> 权重已预先下载，已放置路径：/home/weight**
+
 2. 执行以下命令，修改权重文件权限：
 
     ```bash
     chmod -R 755 /home/weight
     ```
 
-### 获取容器镜像
+### 获取容器镜像(跳过此步骤)
 
 进入[昇腾官方镜像仓库](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f)，根据设备型号选择下载对应的 MindIE 镜像。
 
@@ -65,6 +68,8 @@
 > - 部分版本的镜像，MindIE-LLM 组件会以 whl 包的形式安装，其路径可以通过 `pip show mindie_llm` 进行查看，最新发布的版本和更早期的版本使用 run 包方式安装，其主要差异为安装的路径和服务化拉起方式。
 > - whl 包安装方式下，MindIE-LLM 安装路径为 `{site_packages}/mindie_llm/`，ATB Models 安装路径为 `/usr/local/Ascend/atb_llm`。
 > - run 包安装方式下，MindIE-LLM 安装路径为 `/usr/local/Ascend/mindie/latest/mindie-llm/`，ATB Models 安装路径为 `/usr/local/Ascend/atb-models`。
+
+**> 镜像已预先完成 docker pull，跳过拉取步骤**
 
 ## 启动容器
 
@@ -86,11 +91,10 @@
            -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi:ro \
            -v /usr/local/sbin/:/usr/local/sbin:ro \
            -v /home/weight:/home/weight:ro \
-           {IMAGE_ID} bash
+           mindie:2.2.RC1-800I-A2-py311-openeuler24.03-lts bash
     ```
 
     > [!NOTE] 说明
-    > - `{IMAGE_ID}` 为镜像 ID，镜像安装完成后，执行 `docker images` 命令，即可查看对应 ID，替换在上述命令中即可。
     > - `--shm-size` 参数表示共享存储大小，可以按需设置。
     > - 对于 `--device` 参数，挂载权限设置为 `rwm`，而非权限较小的 `rw` 或 `r`，原因如下：
     > - 对于 Atlas 800I A2 推理服务器，若设置挂载权限为 `rw`，可以正常进入容器，同时也可以使用 `npu-smi` 命令查看 npu 占用信息，并正常运行 MindIE 业务；但如果挂载的 npu（即对应挂载选项中的 `davinci_xxx_`，如 `npu0` 对应 `davinci0`）上有其它任务占用，则使用 `npu-smi` 命令会打印报错，且无法运行 MindIE 任务（此时 `torch.npu.set_device()` 会失败）。
